@@ -9,6 +9,8 @@
 #include <QDesktopServices>
 #include <QPushButton>
 #include <QFontDatabase>
+#include <QHostAddress>
+#include <QHostInfo>
 #include <QTcpSocket>
 #include <QFileDialog>
 #include <QLayout>
@@ -364,9 +366,26 @@ bool portOpen(const QString &hostname, quint16 port) { // TODO: this call should
         return false;
     }
 
-    QTcpSocket socket;
-    socket.connectToHost(hostname, port);
-    return socket.waitForConnected(600);
+    QList<QHostAddress> addresses;
+    QHostAddress literal;
+    if (literal.setAddress(hostname)) {
+        addresses.append(literal);
+    } else {
+        addresses = QHostInfo::fromName(hostname).addresses();
+    }
+
+    // On macOS 27, Qt reports a refused connection to a closed port as connected: after the refusal a
+    // second connect() on the socket returns EISCONN. Such a socket has no peer, so we check for one.
+    // Each address is tried on its own, because Qt stops at the first one it believes is connected.
+    for (const auto &address : addresses) {
+        QTcpSocket socket;
+        socket.connectToHost(address, port);
+        if (socket.waitForConnected(600) && !socket.peerAddress().isNull()) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 quint16 getDefaultRpcPort(NetworkType::Type type) {
