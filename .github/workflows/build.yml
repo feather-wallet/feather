@@ -2,10 +2,18 @@ name: ci/gh-actions/build
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   build-ubuntu-without-scanner:
     name: "Ubuntu 24.04 (no scanner)"
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     container:
       image: ubuntu:24.04
     steps:
@@ -19,7 +27,7 @@ jobs:
                             libusb-1.0-0-dev
       - name: configure git
         run: git config --global --add safe.directory '*'
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           submodules: recursive
       - name: build
@@ -32,6 +40,7 @@ jobs:
   build-arch:
     name: 'Arch Linux'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     container:
       image: archlinux:latest
     steps:
@@ -39,7 +48,7 @@ jobs:
         run: pacman -Syyu --noconfirm git cmake base-devel unbound boost qrencode qt6-base qt6-svg qt6-websockets qt6-wayland qt6-multimedia libzip hidapi protobuf zxing-cpp
       - name: configure git
         run: git config --global --add safe.directory '*'
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           submodules: recursive
       - name: build
