@@ -5,10 +5,15 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   build-ubuntu-without-scanner:
     name: "Ubuntu 24.04 (no scanner)"
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     container:
       image: ubuntu:24.04
     steps:
@@ -35,6 +40,7 @@ jobs:
   build-arch:
     name: 'Arch Linux'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     container:
       image: archlinux:latest
     steps:
