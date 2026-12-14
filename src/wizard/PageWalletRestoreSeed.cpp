@@ -5,6 +5,8 @@
 #include "PageWalletRestoreSeed.h"
 #include "ui_PageWalletRestoreSeed.h"
 
+#include "utils/SecureInput.h"
+
 #include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -24,6 +26,9 @@ PageWalletRestoreSeed::PageWalletRestoreSeed(WizardFields *fields, QWidget *pare
     , m_fields(fields)
 {
     ui->setupUi(this);
+
+    SecureInput::setSensitive(ui->seedEdit);
+    SecureInput::setSensitive(ui->seedObscured);
 
     std::vector<const Language::Base*> wordlists = crypto::ElectrumWords::get_language_list();
     for (const auto& wordlist: wordlists) {

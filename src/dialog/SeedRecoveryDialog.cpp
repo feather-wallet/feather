@@ -4,6 +4,8 @@
 #include "SeedRecoveryDialog.h"
 #include "ui_SeedRecoveryDialog.h"
 
+#include "utils/SecureInput.h"
+
 #include <monero_seed/wordlist.hpp>
 #include "ColorScheme.h"
 #include "utils/Utils.h"
@@ -20,6 +22,10 @@ SeedRecoveryDialog::SeedRecoveryDialog(QWidget *parent)
         , ui(new Ui::SeedRecoveryDialog)
 {
     ui->setupUi(this);
+
+    for (auto *word : ui->group_seed->findChildren<QLineEdit *>()) {
+        SecureInput::setSensitive(word);
+    }
 
     for (int i = 0; i != 2048; i++) {
         m_wordList << QString::fromStdString(wordlist::english.get_word(i));
