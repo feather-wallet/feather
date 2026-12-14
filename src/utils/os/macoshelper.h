@@ -4,10 +4,14 @@
 #ifndef FEATHER_MACOSHELPER_H
 #define FEATHER_MACOSHELPER_H
 
+#include <functional>
+
 class MacOSHelper
 {
 public:
     static void setSecureEventInput(bool enable);
+    static void *addLockObservers(std::function<void()> callback);
+    static void removeLockObservers(void *observers);
 };
 
 #endif // FEATHER_MACOSHELPER_H

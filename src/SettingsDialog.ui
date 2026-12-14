@@ -798,6 +798,17 @@
                </layout>
               </item>
               <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_lockOnSystemSleep">
+                <item>
+                 <widget class="QCheckBox" name="checkBox_lockOnSystemSleep">
+                  <property name="text">
+                   <string>Lock wallet when the computer sleeps or switches user</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
                <layout class="QHBoxLayout" name="horizontalLayout_13">
                 <item>
                  <widget class="QCheckBox" name="checkBox_showTrayIcon">

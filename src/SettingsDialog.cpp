@@ -309,6 +309,16 @@ void Settings::setupDisplayTab() {
         conf()->set(Config::lockOnMinimize, toggled);
     });
 
+    // [Lock wallet on sleep]
+#ifdef Q_OS_MACOS
+    ui->checkBox_lockOnSystemSleep->setChecked(conf()->get(Config::lockOnSystemSleep).toBool());
+    connect(ui->checkBox_lockOnSystemSleep, &QCheckBox::toggled, [](bool toggled){
+        conf()->set(Config::lockOnSystemSleep, toggled);
+    });
+#else
+    ui->checkBox_lockOnSystemSleep->hide();
+#endif
+
     // [Show tray icon]
     ui->checkBox_showTrayIcon->setChecked(conf()->get(Config::showTrayIcon).toBool());
     connect(ui->checkBox_showTrayIcon, &QCheckBox::toggled, [this](bool toggled) {

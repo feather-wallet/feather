@@ -105,6 +105,7 @@ public:
         inactivityLockEnabled,
         inactivityLockTimeout,
         lockOnMinimize,
+        lockOnSystemSleep,
         showTrayIcon,
         minimizeToTray,
 
