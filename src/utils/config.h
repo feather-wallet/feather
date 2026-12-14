@@ -105,6 +105,8 @@ public:
         inactivityLockEnabled,
         inactivityLockTimeout,
         lockOnMinimize,
+        lockOnSystemSleep,
+        clearSecretsFromClipboard,
         showTrayIcon,
         minimizeToTray,
 

@@ -4,6 +4,8 @@
 #include "PageWalletRestoreKeys.h"
 #include "ui_PageWalletRestoreKeys.h"
 
+#include "utils/SecureInput.h"
+
 #include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QPlainTextEdit>
@@ -23,6 +25,10 @@ PageWalletRestoreKeys::PageWalletRestoreKeys(WizardFields *fields, QWidget *pare
     , m_fields(fields)
 {
     ui->setupUi(this);
+
+    SecureInput::setSensitive(ui->line_spendkey);
+    SecureInput::setSensitive(ui->line_viewkey);
+
     this->setTitle("Restore wallet from keys");
     ui->label_errorString->hide();
 

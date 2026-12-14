@@ -3,6 +3,9 @@
 
 #include "PageSetSeedPassphrase.h"
 #include "ui_PageSetSeedPassphrase.h"
+
+#include "utils/SecureInput.h"
+
 #include "WalletWizard.h"
 
 #include <QCheckBox>
@@ -13,6 +16,8 @@ PageSetSeedPassphrase::PageSetSeedPassphrase(WizardFields *fields, QWidget *pare
     , m_fields(fields)
 {
     ui->setupUi(this);
+
+    SecureInput::setSensitive(ui->linePassphrase);
 
     this->setTitle("Seed Passphrase");
 

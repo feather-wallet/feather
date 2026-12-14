@@ -54,6 +54,7 @@ signals:
     void pluginConfigured(const QString &id);
     void manualFeeSelectionEnabled(bool enabled);
     void subtractFeeFromAmountEnabled(bool enabled);
+    void systemLockRequested();
 
 public slots:
     void onProxySettingsChanged();
@@ -96,6 +97,7 @@ private:
     void showCrashLogs();
 
     void quitAfterLastWindow();
+    void onSystemLockRequested();
 
     static QPointer<WindowManager> m_instance;
 
@@ -113,6 +115,11 @@ private:
     bool m_openWalletTriedOnce = false;
     bool m_openingWallet = false;
     bool m_initialNetworkConfigured = false;
+    bool m_lockAfterOpening = false;
+
+#ifdef Q_OS_MACOS
+    void *m_lockObservers = nullptr;
+#endif
 
     QThread *m_cleanupThread;
 };

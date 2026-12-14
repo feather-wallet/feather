@@ -4,6 +4,8 @@
 #include "SeedDiceDialog.h"
 #include "ui_SeedDiceDialog.h"
 
+#include "utils/SecureInput.h"
+
 #include <cmath>
 #include <algorithm>
 #include <sodium/core.h>
@@ -20,6 +22,8 @@ SeedDiceDialog::SeedDiceDialog(QWidget *parent)
         , ui(new Ui::SeedDiceDialog)
 {
     ui->setupUi(this);
+
+    SecureInput::setSensitive(ui->line_roll);
 
     if (sodium_init() == -1) {
         throw std::runtime_error("sodium_init failed");
