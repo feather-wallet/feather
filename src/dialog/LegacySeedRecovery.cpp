@@ -5,6 +5,7 @@
 #include "ui_LegacySeedRecovery.h"
 
 #include "utils/SecureInput.h"
+#include "utils/SensitiveClipboard.h"
 
 #include <mnemonics/electrum-words.h>
 #include "ColorScheme.h"
@@ -25,6 +26,7 @@ LegacySeedRecovery::LegacySeedRecovery(QWidget *parent)
     ui->setupUi(this);
 
     SecureInput::setSensitive(ui->seed);
+    SensitiveClipboard::protectCopy(ui->results);
 
     std::vector<const Language::Base*> wordlists = crypto::ElectrumWords::get_language_list();
     for (const auto& wordlist: wordlists) {

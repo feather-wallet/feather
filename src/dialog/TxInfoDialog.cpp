@@ -4,6 +4,8 @@
 #include "TxInfoDialog.h"
 #include "ui_TxInfoDialog.h"
 
+#include "utils/SensitiveClipboard.h"
+
 #include <QMessageBox>
 #include <QScrollBar>
 
@@ -190,8 +192,11 @@ void TxInfoDialog::copyTxKey() {
         if (txKey.isEmpty()) {
             Utils::showError(this, "Unable to copy transaction secret key", "Transaction secret key is unknown");
         } else {
-            Utils::copyToClipboard(txKey);
-            QMessageBox::information(this, "Transaction key copied", "Transaction key copied to clipboard.");
+            QString message = "Transaction key copied to clipboard.";
+            if (SensitiveClipboard::copy(txKey)) {
+                message += "\n\n" + SensitiveClipboard::clearNotice(true);
+            }
+            QMessageBox::information(this, "Transaction key copied", message);
         }
     });
 }

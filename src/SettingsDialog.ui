@@ -809,6 +809,17 @@
                </layout>
               </item>
               <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_clearSecretsFromClipboard">
+                <item>
+                 <widget class="QCheckBox" name="checkBox_clearSecretsFromClipboard">
+                  <property name="text">
+                   <string>Clear clipboard 1 minute after copying seed or private keys</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
                <layout class="QHBoxLayout" name="horizontalLayout_13">
                 <item>
                  <widget class="QCheckBox" name="checkBox_showTrayIcon">

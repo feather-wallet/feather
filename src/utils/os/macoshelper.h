@@ -6,10 +6,14 @@
 
 #include <functional>
 
+#include <QString>
+
 class MacOSHelper
 {
 public:
     static void setSecureEventInput(bool enable);
+    static long setSensitivePasteboardText(const QString &text);
+    static void clearPasteboardIfUnchanged(long changeCount);
     static void *addLockObservers(std::function<void()> callback);
     static void removeLockObservers(void *observers);
 };

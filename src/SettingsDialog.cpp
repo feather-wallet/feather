@@ -319,6 +319,12 @@ void Settings::setupDisplayTab() {
     ui->checkBox_lockOnSystemSleep->hide();
 #endif
 
+    // [Clear clipboard after copying secrets]
+    ui->checkBox_clearSecretsFromClipboard->setChecked(conf()->get(Config::clearSecretsFromClipboard).toBool());
+    connect(ui->checkBox_clearSecretsFromClipboard, &QCheckBox::toggled, [](bool toggled){
+        conf()->set(Config::clearSecretsFromClipboard, toggled);
+    });
+
     // [Show tray icon]
     ui->checkBox_showTrayIcon->setChecked(conf()->get(Config::showTrayIcon).toBool());
     connect(ui->checkBox_showTrayIcon, &QCheckBox::toggled, [this](bool toggled) {
