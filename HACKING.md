@@ -45,7 +45,7 @@ xbps-install -S base-devel cmake boost-devel openssl-devel unbound-devel libsodi
 For macOS it's easiest to leverage [brew](https://brew.sh) to install the required dependencies.
 
 ```bash
-brew install qt libsodium libzip qrencode unbound cmake boost hidapi openssl expat libunwind-headers protobuf pkgconfig
+brew install qt libsodium libzip qrencode unbound cmake boost hidapi openssl expat libunwind-headers protobuf pkgconfig zxing-cpp
 ```
 
 Build [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) from source or compile Feather with `-DWITH_SCANNER=Off`.
