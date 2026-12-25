@@ -146,6 +146,9 @@ void HistoryExportDialog::exportHistory()
             paymentId = "";
         }
 
+        QString description = tx.description;
+        description.replace("\"", "\"\"");
+
         QString line = QString(R"(%1,%2,"%3",%4,"%5",%6,%7,%8,"%9","%10","%11")")
         .arg(QString::number(tx.blockHeight),
              QString::number(tx.timestamp.toSecsSinceEpoch()),
@@ -156,7 +159,7 @@ void HistoryExportDialog::exportHistory()
              tx.displayAmount(),
              tx.displayFee(),
              tx.hash,
-             tx.description,
+             description,
              paymentId);
         csvData.append({tx.blockHeight, line});
     }
