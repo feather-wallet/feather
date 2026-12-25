@@ -162,12 +162,9 @@ QMap<QString, QString> AddressBookModel::readCSV(const QString &path) {
     QMap<QString, QString> map;
 
     while(!stream.atEnd()) {
-        QStringList line = stream.readLine().split(",");
-        if(line.length() != 2) {
-            continue;
-        }
-        QString address = line.at(0);
-        QString description = line.at(1);
+        QString line = stream.readLine();
+        QString address = line.section(',', 0, 0);
+        QString description = line.section(',', 1);
         description = description.replace("\"", "");
         if(!description.isEmpty() && !address.isEmpty()) {
             map[description] = address;
