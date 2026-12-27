@@ -127,7 +127,7 @@ void TxInfoDialog::setData(const TransactionRow &tx) {
     if (tx.failed) {
         ui->label_status->setText("Status: Failed (node was unable to relay transaction)");
     }
-    if (blockHeight == "0") {
+    else if (blockHeight == "0") {
         ui->label_status->setText("Status: Unconfirmed (in mempool)");
     }
     else {
