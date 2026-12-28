@@ -98,7 +98,7 @@ void AccountSwitcherDialog::editLabel() {
 }
 
 void AccountSwitcherDialog::updateSelection() {
-    QModelIndex index = m_proxyModel->index(m_wallet->currentSubaddressAccount(), 0);
+    QModelIndex index = m_proxyModel->mapFromSource(m_model->index(m_wallet->currentSubaddressAccount(), 0));
     if (!index.isValid()) {
         return;
     }
