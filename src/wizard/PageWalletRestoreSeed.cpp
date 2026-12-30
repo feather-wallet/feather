@@ -46,6 +46,10 @@ PageWalletRestoreSeed::PageWalletRestoreSeed(WizardFields *fields, QWidget *pare
     m_polyseed.length = 16;
     m_polyseed.setWords(bip39English);
 
+    m_trezor.type = Seed::Type::TREZOR;
+    m_trezor.length = 24;
+    m_trezor.setWords(bip39English);
+
     // Restore has limited error correction capability, namely it can correct a single erasure
     // (illegible word with a known location). This can be tested by replacing a word with xxxx
     bip39English << "xxxx";
@@ -110,6 +114,12 @@ void PageWalletRestoreSeed::onSeedTypeToggled() {
         ui->seedEdit->setPlaceholderText("Enter 25 word seed..");
         ui->group_seedLanguage->show();
     }
+    else if (ui->radioTrezor->isChecked()) {
+        m_mode = &m_trezor;
+        m_fields->seedType = Seed::Type::TREZOR;
+        ui->seedEdit->setPlaceholderText("Enter 12, 18 or 24 word seed..");
+        ui->group_seedLanguage->hide();
+    }
 
     ui->label_errorString->hide();
     ui->seedEdit->setStyleSheet("");
@@ -122,7 +132,7 @@ void PageWalletRestoreSeed::onSeedLanguageChanged(const QString &language) {
 }
 
 int PageWalletRestoreSeed::nextId() const {
-    if (m_mode == &m_legacy || m_fields->showSetRestoreHeightPage) {
+    if (m_mode == &m_legacy || m_mode == &m_trezor || m_fields->showSetRestoreHeightPage) {
         return WalletWizard::Page_SetRestoreHeight;
     }
 
@@ -164,7 +174,15 @@ bool PageWalletRestoreSeed::validatePage() {
     auto errStyle = "QTextEdit{border: 1px solid red;}";
     QStringList seedSplit = seed.split(" ", Qt::SkipEmptyParts);
 
-    if (seedSplit.length() != m_mode->length) {
+    if (m_mode->type == Seed::Type::TREZOR) {
+        if (seedSplit.length() != 12 && seedSplit.length() != 18 && seedSplit.length() != 24) {
+            ui->label_errorString->show();
+            ui->label_errorString->setText("The mnemonic seed should be 12, 18 or 24 words.");
+            ui->seedEdit->setStyleSheet(errStyle);
+            return false;
+        }
+    }
+    else if (seedSplit.length() != m_mode->length) {
         if (!(m_mode->type == Seed::Type::MONERO && seedSplit.length() == 24)) {
             ui->label_errorString->show();
             ui->label_errorString->setText(QString("The mnemonic seed should be %1 words.").arg(m_mode->length));

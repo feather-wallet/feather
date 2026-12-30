@@ -379,14 +379,22 @@ void WindowManager::tryCreateWallet(Seed seed, const QString &path, const QStrin
     else if (seed.type == Seed::Type::MONERO) {
         wallet = m_walletManager->recoveryWallet(path, password, seed.mnemonic.join(" "), seedOffset, constants::networkType, seed.restoreHeight, constants::kdfRounds, subaddressLookahead);
     }
+    else if (seed.type == Seed::Type::TREZOR) {
+        // The passphrase is a part of the derivation and not an offset to the spend key
+        seed.setTrezorPassphrase(seedOffset);
+        wallet = m_walletManager->createDeterministicWalletFromSpendKey(path, password, seed.language, constants::networkType, seed.spendKey, seed.restoreHeight, constants::kdfRounds, "", subaddressLookahead);
+    }
 
     if (!wallet) {
         this->handleWalletError({nullptr, Utils::ERROR, "Failed to create wallet"});
         return;
     }
 
-    wallet->setCacheAttribute("feather.seed", seed.mnemonic.join(" "));
-    wallet->setCacheAttribute("feather.seedoffset", seedOffset);
+    // The seed of a Trezor also protects its other coins, so it is not stored. The wallet shows its 25 word seed instead.
+    if (seed.type != Seed::Type::TREZOR) {
+        wallet->setCacheAttribute("feather.seed", seed.mnemonic.join(" "));
+        wallet->setCacheAttribute("feather.seedoffset", seedOffset);
+    }
     // Store attributes now, so we don't lose them on crash / forced exit
     wallet->store();
 
