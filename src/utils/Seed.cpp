@@ -3,8 +3,13 @@
 
 #include "Seed.h"
 
+#include <QCryptographicHash>
+#include <QMessageAuthenticationCode>
+#include <QPasswordDigestor>
+
 #include "constants.h"
 #include "monero_seed/monero_seed.hpp"
+#include "monero_seed/wordlist.hpp"
 #include "polyseed/polyseed.h"
 #include "utils/AppData.h"
 #include "crypto/crypto.h"
@@ -77,6 +82,9 @@ Seed::Seed(Type type, QStringList mnemonic, NetworkType::Type networkType)
         if (this->type == Seed::Type::MONERO && this->mnemonic.length() == 24) {
             qDebug() << "Loaded legacy seed without checksum";
         }
+        else if (this->type == Seed::Type::TREZOR && (this->mnemonic.length() == 12 || this->mnemonic.length() == 18)) {
+            qDebug() << "Loaded short Trezor seed";
+        }
         else {
             this->errorString = "Invalid seed length";
             return;
@@ -148,6 +156,67 @@ Seed::Seed(Type type, QStringList mnemonic, NetworkType::Type networkType)
             return;
         }
     }
+
+    if (this->type == Type::TREZOR) {
+        for (auto &word : this->mnemonic) {
+            word = word.toLower();
+        }
+
+        if (!this->isBip39ChecksumValid()) {
+            this->errorString = "Invalid checksum word";
+            return;
+        }
+
+        this->setTrezorPassphrase("");
+    }
+}
+
+// The last word of a BIP39 seed ends with one checksum bit for every three words.
+bool Seed::isBip39ChecksumValid() const {
+    QByteArray data;
+    int buffer = 0;
+    int bits = 0;
+
+    for (const auto &word : this->mnemonic) {
+        int index = wordlist::english.parse(word.toStdString());
+        if (index < 0) {
+            return false;
+        }
+
+        buffer = (buffer << 11) | index;
+        bits += 11;
+        while (bits >= 8) {
+            bits -= 8;
+            data.append(static_cast<char>(buffer >> bits));
+            buffer &= (1 << bits) - 1;
+        }
+    }
+
+    // 24 words end on a full byte, which is the checksum. With 12 and 18 words it is what is left in the buffer.
+    int checksumBits = this->mnemonic.length() / 3;
+    int checksum = buffer;
+    if (bits == 0) {
+        checksum = static_cast<unsigned char>(data.back());
+        data.chop(1);
+    }
+
+    auto hash = QCryptographicHash::hash(data, QCryptographicHash::Sha256);
+    return checksum == static_cast<unsigned char>(hash[0]) >> (8 - checksumBits);
+}
+
+// A Trezor derives the spend key from the BIP39 seed with SLIP-0010 for ed25519, path m/44'/128'/0'.
+void Seed::setTrezorPassphrase(const QString &passphrase) {
+    QByteArray salt = "mnemonic" + passphrase.normalized(QString::NormalizationForm_KD).toUtf8();
+    QByteArray seed = QPasswordDigestor::deriveKeyPbkdf2(QCryptographicHash::Sha512, this->mnemonic.join(" ").toUtf8(), salt, 2048, 64);
+
+    // The first half is the private key, the second half is the chain code
+    QByteArray node = QMessageAuthenticationCode::hash(seed, "ed25519 seed", QCryptographicHash::Sha512);
+    for (int index : {44, 128, 0}) {
+        QByteArray child = QByteArray(1, '\0') + node.left(32) + QByteArray::fromHex("800000") + static_cast<char>(index);
+        node = QMessageAuthenticationCode::hash(child, node.right(32), QCryptographicHash::Sha512);
+    }
+
+    this->spendKey = node.left(32).toHex();
 }
 
 void Seed::setRestoreHeight(int height) {

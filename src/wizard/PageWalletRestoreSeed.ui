@@ -56,6 +56,16 @@
         </attribute>
        </widget>
       </item>
+      <item>
+       <widget class="QRadioButton" name="radioTrezor">
+        <property name="text">
+         <string>12, 18 or 24 word Trezor seed (BIP39)</string>
+        </property>
+        <attribute name="buttonGroup">
+         <string notr="true">seedBtnGroup</string>
+        </attribute>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

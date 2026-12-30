@@ -15,6 +15,7 @@ struct Seed {
         MONERO = 0, // 25 word seeds
         TEVADOR,    // 14 word seeds
         POLYSEED,   // 16 word seeds
+        TREZOR,     // 12, 18 or 24 word seeds (BIP39)
     };
 
     NetworkType::Type networkType = NetworkType::MAINNET;
@@ -38,9 +39,11 @@ struct Seed {
     explicit Seed(Type type, NetworkType::Type networkType = NetworkType::MAINNET, QString language = "English", const char* secret = nullptr);
     explicit Seed(Type type, QStringList mnemonic, NetworkType::Type networkType = NetworkType::MAINNET);
     void setRestoreHeight(int height);
+    void setTrezorPassphrase(const QString &passphrase);
 
 private:
     void setRestoreHeight();
+    bool isBip39ChecksumValid() const;
 
     QStringList m_insecureSeeds = {
         "0000000000000000000000000000000000000000000000000000000000000000",
@@ -51,7 +54,8 @@ private:
     QMap<Seed::Type, int> m_seedLength {
         {Type::MONERO, 25},
         {Type::TEVADOR, 14},
-        {Type::POLYSEED, 16}
+        {Type::POLYSEED, 16},
+        {Type::TREZOR, 24}
     };
 };
 

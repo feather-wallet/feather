@@ -57,6 +57,7 @@ private:
     seedType m_polyseed;
     seedType m_tevador;
     seedType m_legacy;
+    seedType m_trezor;
 
     seedType *m_mode;
 
