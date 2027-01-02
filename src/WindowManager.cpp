@@ -20,6 +20,9 @@
 #include "utils/Icons.h"
 #include "utils/NetworkManager.h"
 #include "utils/os/tails.h"
+#ifdef Q_OS_MACOS
+#include "utils/os/macoshelper.h"
+#endif
 #include "utils/os/whonix.h"
 #include "utils/TorManager.h"
 #include "utils/WebsocketNotifier.h"
@@ -41,6 +44,10 @@ WindowManager::WindowManager(QObject *parent)
 
     connect(qApp, SIGNAL(anotherInstanceStarted()), this, SLOT(raise()));
     connect(qApp, &QGuiApplication::lastWindowClosed, this, &WindowManager::quitAfterLastWindow);
+
+#ifdef Q_OS_MACOS
+    m_lockObservers = MacOSHelper::addLockObservers([this]{ this->onSystemLockRequested(); });
+#endif
 
     m_tray = new QSystemTrayIcon(icons()->icon("appicons/64x64.png"));
     m_tray->setToolTip("Feather Wallet");
@@ -71,12 +78,31 @@ void WindowManager::setEventFilter(EventFilter *ef) {
 
 WindowManager::~WindowManager() {
     qDebug() << "~WindowManager";
+#ifdef Q_OS_MACOS
+    MacOSHelper::removeLockObservers(m_lockObservers);
+    m_lockObservers = nullptr;
+#endif
     m_cleanupThread->quit();
     m_cleanupThread->wait();
     qDebug() << "WindowManager: cleanup thread done" << QThread::currentThreadId();
 }
 
 // ######################## APPLICATION LIFECYCLE ########################
+
+void WindowManager::onSystemLockRequested() {
+    if (!conf()->get(Config::lockOnSystemSleep).toBool()) {
+        return;
+    }
+
+    qInfo() << "System sleep or user switch: locking wallets";
+
+    // Lock once the wallet is opened
+    if (m_openingWallet) {
+        m_lockAfterOpening = true;
+    }
+
+    emit systemLockRequested();
+}
 
 void WindowManager::quitAfterLastWindow() {
     if (m_windows.length() > 0 || m_openingWallet) {
@@ -269,6 +295,7 @@ void WindowManager::tryOpenWallet(const QString &path, const QString &password) 
     }
 
     m_openingWallet = true;
+    m_lockAfterOpening = false;
     m_walletManager->openWalletAsync(path, password, constants::networkType, constants::kdfRounds, Utils::ringDatabasePath());
 }
 
@@ -323,6 +350,11 @@ void WindowManager::onWalletOpened(Wallet *wallet) {
     m_windows.append(window);
     this->buildTrayMenu();
     m_openingWallet = false;
+
+    if (m_lockAfterOpening) {
+        m_lockAfterOpening = false;
+        emit systemLockRequested();
+    }
 }
 
 void WindowManager::onWalletOpenPasswordRequired(bool invalidPassword, const QString &path) {
@@ -405,6 +437,7 @@ void WindowManager::tryCreateWalletFromDevice(const QString &path, const QString
     }
 
     m_openingWallet = true;
+    m_lockAfterOpening = false;
     m_walletManager->createWalletFromDeviceAsync(path, password, constants::networkType, deviceName, restoreHeight, subaddressLookahead);
 }
 
@@ -439,6 +472,7 @@ void WindowManager::tryCreateWalletFromKeys(const QString &path, const QString &
     }
 
     m_openingWallet = true;
+    m_lockAfterOpening = false;
     this->onWalletOpened(wallet);
 }
 

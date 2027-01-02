@@ -4,6 +4,8 @@
 #include "ViewOnlyDialog.h"
 #include "ui_ViewOnlyDialog.h"
 
+#include "utils/SensitiveClipboard.h"
+
 #include <QFileDialog>
 #include <QMessageBox>
 
@@ -19,6 +21,8 @@ ViewOnlyDialog::ViewOnlyDialog(Wallet *wallet, QWidget *parent)
     , m_wallet(wallet)
 {
     ui->setupUi(this);
+
+    SensitiveClipboard::protectCopy(ui->label_secretViewKey);
 
     ui->label_restoreHeight->setText(Utils::formatRestoreHeight(wallet->getWalletCreationHeight()));
     ui->label_primaryAddress->setText(m_wallet->address(0, 0));
@@ -81,7 +85,9 @@ QString ViewOnlyDialog::toJsonString() {
 }
 
 void ViewOnlyDialog::copyToClipboard() {
-    Utils::copyToClipboard(this->toString());
+    if (SensitiveClipboard::copy(this->toString())) {
+        Utils::showInfo(this, "Copied to clipboard", SensitiveClipboard::clearNotice(true));
+    }
 }
 
 ViewOnlyDialog::~ViewOnlyDialog() = default;

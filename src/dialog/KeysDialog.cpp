@@ -4,6 +4,8 @@
 #include "KeysDialog.h"
 #include "ui_KeysDialog.h"
 
+#include "utils/SensitiveClipboard.h"
+
 #include "utils/Utils.h"
 
 KeysDialog::KeysDialog(Wallet *wallet, QWidget *parent)
@@ -11,6 +13,9 @@ KeysDialog::KeysDialog(Wallet *wallet, QWidget *parent)
     , ui(new Ui::KeysDialog)
 {
     ui->setupUi(this);
+
+    SensitiveClipboard::protectCopy(ui->label_secretSpendKey);
+    SensitiveClipboard::protectCopy(ui->label_secretViewKey);
 
     QString unavailable = "Unavailable: Key is stored on hardware device";
 

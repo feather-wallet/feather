@@ -121,6 +121,10 @@ if (WITH_SCANNER)
             "qrcode/scanner/*.cpp")
 endif()
 
+if (APPLE)
+    list(APPEND SOURCE_FILES "utils/os/macoshelper.mm")
+endif()
+
 list(APPEND SOURCE_FILES
         ${UPDATER_FILES}
         ${QRCODE_UTILS_FILES}

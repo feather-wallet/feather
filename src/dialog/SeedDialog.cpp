@@ -6,6 +6,8 @@
 #include "Utils.h"
 #include "ui_SeedDialog.h"
 
+#include "utils/SensitiveClipboard.h"
+
 #include "constants.h"
 
 SeedDialog::SeedDialog(Wallet *wallet, QWidget *parent)
@@ -14,6 +16,10 @@ SeedDialog::SeedDialog(Wallet *wallet, QWidget *parent)
     , m_wallet(wallet)
 {
     ui->setupUi(this);
+
+    SensitiveClipboard::protectCopy(ui->seed);
+    SensitiveClipboard::protectCopy(ui->line_seedOffset);
+
     ui->label_seedIcon->setPixmap(QPixmap(":/assets/images/seed.png").scaledToWidth(64, Qt::SmoothTransformation));
 
     ui->label_restoreHeight->setText(Utils::formatRestoreHeight(m_wallet->getWalletCreationHeight()));

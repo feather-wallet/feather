@@ -4,6 +4,8 @@
 #include "TxConfAdvDialog.h"
 #include "ui_TxConfAdvDialog.h"
 
+#include "utils/SensitiveClipboard.h"
+
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QTreeWidgetItem>
@@ -210,7 +212,7 @@ void TxConfAdvDialog::txKeyCopy() {
         return;
     }
 
-    Utils::copyToClipboard(m_tx->transaction(0).txKey);
+    SensitiveClipboard::copy(m_tx->transaction(0).txKey);
 }
 
 void TxConfAdvDialog::broadcastTransaction() {

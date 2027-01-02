@@ -121,6 +121,7 @@ MainWindow::MainWindow(WindowManager *windowManager, Wallet *wallet, QWidget *pa
     connect(&appData()->prices, &Prices::cryptoPricesUpdated, this, &MainWindow::updateBalance);
 
     connect(m_windowManager->eventFilter, &EventFilter::userActivity, this, &MainWindow::userActivity);
+    connect(m_windowManager, &WindowManager::systemLockRequested, this, &MainWindow::onSystemLockRequested);
     connect(&m_checkUserActivity, &QTimer::timeout, this, &MainWindow::checkUserActivity);
     m_checkUserActivity.setInterval(5000);
     m_checkUserActivity.start();
@@ -796,6 +797,13 @@ void MainWindow::onTransactionCreated(PendingTransaction *tx, const QVector<QStr
 
     if (m_wallet->isHwBacked()) {
         m_splashDialog->hide();
+    }
+
+    // System lock was requested during construction
+    if (m_lockPending) {
+        m_wallet->disposeTransaction(tx);
+        this->lockWallet();
+        return;
     }
 
     if (tx->status() != PendingTransaction::Status_Ok) {
@@ -1891,6 +1899,21 @@ void MainWindow::lockWallet() {
     m_checkUserActivity.stop();
 
     m_locked = true;
+    m_lockPending = false;
+}
+
+void MainWindow::onSystemLockRequested() {
+    if (m_locked) {
+        return;
+    }
+
+    if (m_constructingTransaction) {
+        qInfo() << "Deferring lock until transaction construction finishes";
+        m_lockPending = true;
+        return;
+    }
+
+    this->lockWallet();
 }
 
 void MainWindow::unlockWallet(const QString &password) {

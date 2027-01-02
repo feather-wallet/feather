@@ -6,6 +6,7 @@
 #include "Application.h"
 #include "constants.h"
 #include "utils/EventFilter.h"
+#include "utils/SecureInput.h"
 #include "WindowManager.h"
 #include "config.h"
 #include <wallet/api/wallet2_api.h>
@@ -84,6 +85,7 @@ if (AttachConsole(ATTACH_PARENT_PROCESS)) {
 #endif
 
     Application app(argc, argv);
+    SecureInput::install();
 
     QApplication::setApplicationName("FeatherWallet");
     QApplication::setApplicationVersion(FEATHER_VERSION);

@@ -206,6 +206,7 @@ private:
     void userActivity();
     void checkUserActivity();
     void lockWallet();
+    void onSystemLockRequested();
     void unlockWallet(const QString &password);
     void closeQDialogChildren(QObject *object);
     int findTab(const QString &title);
@@ -262,6 +263,7 @@ private:
 
     bool cleanedUp = false;
     bool m_locked = false;
+    bool m_lockPending = false;
     bool m_criticalWarningShown = false;
 
     EventFilter *m_eventFilter = nullptr;

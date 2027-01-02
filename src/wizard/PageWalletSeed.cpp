@@ -4,6 +4,8 @@
 #include "PageWalletSeed.h"
 #include "ui_PageWalletSeed.h"
 
+#include "utils/SensitiveClipboard.h"
+
 #include <QMessageBox>
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -53,7 +55,9 @@ PageWalletSeed::PageWalletSeed(WizardFields *fields, QWidget *parent)
         this->seedRoulette(0);
     });
     connect(ui->btnCopy, &QPushButton::clicked, [this]{
-        Utils::copyToClipboard(m_seed.mnemonic.join(" "));
+        if (SensitiveClipboard::copy(m_seed.mnemonic.join(" "))) {
+            Utils::showInfo(this, "Seed copied to clipboard", SensitiveClipboard::clearNotice(true));
+        }
     });
     connect(ui->btnOptions, &QPushButton::clicked, this, &PageWalletSeed::onOptionsClicked);
 }
